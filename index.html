@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico y Plan de Acción Foundations DS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f8f7f4;
+  --surface:#f0efe9;
+  --white:#ffffff;
+  --border:#d8d6cd;
+  --border-soft:#eae9e2;
+  --txt:#0f0f0a;
+  --txt-2:#575650;
+  --txt-3:#97958e;
+  --blue:#1a3faa;
+  --blue-dark:#112e88;
+  --blue-mid:#2952c4;
+  --blue-sat:#1e4dc4;
+  --blue-light:#c4d4f4;
+  --blue-lighter:#edf2fd;
+  --danger:#b83a2a;
+  --danger-bg:#fdf0ee;
+  --warn:#9d5a07;
+  --warn-bg:#fdf4e7;
+  --success:#1c6435;
+  --success-bg:#e3f5ea;
+  --speed:.52s;
+  --ease:cubic-bezier(.76,0,.24,1);
+}
+
+html,body{
+  width:100%;height:100%;
+  overflow:hidden;
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── DECK ─────────────────────────────────────── */
+#deck{
+  position:relative;
+  width:100vw;height:100vh;
+  overflow:hidden;
+}
+
+/* ── BASE SLIDE ───────────────────────────────── */
+.slide{
+  position:absolute;
+  inset:0;
+  width:100vw;height:100vh;
+  padding:52px 88px 108px;
+  display:flex;flex-direction:column;
+  opacity:0;
+  transform:translateY(26px);
+  transition:opacity var(--speed) var(--ease),transform var(--speed) var(--ease);
+  pointer-events:none;
+  overflow-y:auto;
+}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:all;z-index:10}
+.slide.leaving{
+  opacity:0;transform:translateY(-26px);
+  z-index:5;
+  transition:opacity .36s var(--ease),transform .36s var(--ease);
+}
+
+/* stagger children */
+.slide.active>*{opacity:0;animation:rise .46s var(--ease) forwards}
+.slide.active>*:nth-child(1){animation-delay:.04s}
+.slide.active>*:nth-child(2){animation-delay:.10s}
+.slide.active>*:nth-child(3){animation-delay:.17s}
+.slide.active>*:nth-child(4){animation-delay:.23s}
+.slide.active>*:nth-child(5){animation-delay:.28s}
+.slide.active>*:nth-child(n+6){animation-delay:.33s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── COVER ────────────────────────────────────── */
+.cover{
+  background:var(--blue);
+  /* vertically center content, left-aligned */
+  justify-content:center;
+  padding-bottom:52px; /* equal top & bottom */
+  overflow:hidden;
+}
+/* decorative geometry */
+.cover::before{
+  content:'';position:absolute;
+  width:700px;height:700px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.07);
+  top:-220px;right:-200px;pointer-events:none;
+}
+.cover::after{
+  content:'';position:absolute;
+  width:420px;height:420px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.055);
+  top:-80px;right:-80px;pointer-events:none;
+}
+.cover-ring2{
+  position:absolute;width:180px;height:180px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.09);
+  bottom:100px;right:300px;pointer-events:none;
+}
+.cover-dot{
+  position:absolute;width:320px;height:320px;border-radius:50%;
+  background:rgba(255,255,255,.025);
+  bottom:-120px;left:-80px;pointer-events:none;
+}
+
+/* cover text overrides */
+.cover .eyebrow{color:rgba(255,255,255,.52);margin-bottom:32px}
+.cover .eyebrow::after{background:rgba(255,255,255,.22)}
+.cover h1{
+  color:#fff;font-weight:900;letter-spacing:-.04em;
+  text-shadow:0 2px 40px rgba(0,0,0,.16);
+  max-width:700px;
+}
+.cover h1 em{
+  display:block;
+  font-style:italic;font-weight:300;
+  color:rgba(255,255,255,.5);
+  font-size:.65em;letter-spacing:-.01em;
+  margin-top:10px;
+}
+.cover .rule{background:rgba(255,255,255,.22);height:2px;margin:28px 0}
+.cover .lead{color:rgba(255,255,255,.72);max-width:560px}
+.cover-meta{
+  margin-top:36px;
+  font-size:12px;color:rgba(255,255,255,.42);
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+}
+.cover-meta .dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.3)}
+
+/* ── EYEBROW ──────────────────────────────────── */
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--txt-3);
+  margin-bottom:26px;
+  display:flex;align-items:center;gap:14px;
+}
+.eyebrow::after{content:'';display:block;height:1px;width:28px;background:var(--border)}
+
+/* ── HEADINGS ─────────────────────────────────── */
+h1{
+  font-size:clamp(38px,4.2vw,64px);
+  font-weight:900;line-height:1.04;
+  letter-spacing:-.035em;color:var(--blue);
+}
+h2{
+  font-size:clamp(22px,2.5vw,36px);
+  font-weight:800;line-height:1.14;
+  letter-spacing:-.025em;margin-bottom:24px;
+  color:var(--blue);
+}
+.lead{
+  font-size:clamp(15px,1.5vw,18px);
+  font-weight:400;line-height:1.74;
+  color:var(--txt-2);max-width:620px;margin-top:16px;
+}
+.rule{width:40px;height:2.5px;background:var(--blue-light);margin:22px 0;border-radius:2px}
+
+/* ── CALLOUT ──────────────────────────────────── */
+.callout{
+  border-left:3px solid var(--blue);
+  background:var(--blue-lighter);
+  border-radius:0 10px 10px 0;
+  padding:16px 20px;font-size:13.5px;
+  line-height:1.65;color:var(--txt-2);
+  max-width:700px;margin-top:20px;
+}
+.callout b{color:var(--blue);font-weight:700}
+
+/* ── CARDS ────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:4px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card .num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt-3);margin-bottom:10px;font-weight:500}
+.card h4{font-size:14.5px;font-weight:800;line-height:1.28;margin-bottom:8px;color:var(--blue)}
+.card p{font-size:12.5px;color:var(--txt-2);line-height:1.65}
+.card.d{border-left:3.5px solid var(--danger)}
+.card.w{border-left:3.5px solid var(--warn)}
+.card.i{border-left:3.5px solid var(--blue)}
+
+/* ── TABLE ────────────────────────────────────── */
+.ptable{width:100%;border-collapse:collapse;margin-top:4px}
+.ptable th{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--txt-3);padding:0 0 12px;text-align:left;border-bottom:2px solid var(--border)}
+.ptable td{font-size:13.5px;padding:15px 16px 15px 0;vertical-align:top;border-bottom:1px solid var(--border-soft);color:var(--txt-2);line-height:1.55}
+.ptable td:first-child{font-weight:800;color:var(--blue);white-space:nowrap;padding-right:28px}
+
+/* ── NAMING TABLE ─────────────────────────────── */
+.ntable{width:100%;border-collapse:collapse;margin-top:8px}
+.ntable th{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--txt-3);padding:0 0 12px;text-align:left;border-bottom:2px solid var(--border)}
+.ntable td{font-family:'JetBrains Mono',monospace;font-size:12px;padding:14px 16px 14px 0;border-bottom:1px solid var(--border-soft);vertical-align:top;color:var(--txt-2)}
+.ntable td:last-child{font-family:'Inter',sans-serif;font-size:12.5px;color:var(--txt-3)}
+.old{text-decoration:line-through;color:var(--txt-3)!important}
+.new{color:var(--blue)!important;font-weight:800}
+
+/* ── TOKEN STACK ──────────────────────────────── */
+.tstack{display:flex;flex-direction:column;gap:10px;max-width:580px;margin-top:4px}
+.tlayer{display:flex;align-items:flex-start;gap:20px;border:1.5px solid var(--border);border-radius:12px;padding:18px 22px;background:var(--white)}
+.tnum{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:800;color:var(--blue-light);min-width:26px;line-height:1}
+.tinfo h5{font-size:15px;font-weight:800;margin-bottom:4px;color:var(--blue)}
+.tinfo p{font-size:12.5px;color:var(--txt-2);line-height:1.55}
+.tarrow{text-align:center;color:var(--blue-light);font-size:20px;padding-left:12px;margin:-2px 0;font-weight:900}
+code{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--blue-lighter);color:var(--blue);padding:2px 6px;border-radius:4px;font-weight:500}
+
+/* ── GANTT ────────────────────────────────────── */
+.gantt{display:flex;flex-direction:column;margin-top:8px;max-width:800px}
+.grow{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:20px;padding:14px 0;border-bottom:1px solid var(--border-soft)}
+.grow:first-child{border-top:1px solid var(--border-soft)}
+.glabel{font-size:13px;font-weight:800;color:var(--blue)}
+.gsub{font-size:11px;color:var(--txt-3);font-family:'JetBrains Mono',monospace;margin-top:3px}
+.gtrack{height:9px;background:var(--surface);border-radius:8px;overflow:visible;position:relative}
+.gbar{height:9px;border-radius:8px;position:absolute;top:0}
+.b1{background:var(--blue)}.b2{background:var(--blue-mid)}.b3{background:#6b89d4}.b4{background:#a8b9e8}
+
+/* ── STEPS ────────────────────────────────────── */
+.steps{display:flex;flex-direction:column;margin-top:4px;max-width:760px}
+.step{display:grid;grid-template-columns:32px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--border-soft)}
+.step:first-child{border-top:1px solid var(--border-soft)}
+.snum{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--blue-light);padding-top:2px}
+.scontent h4{font-size:15px;font-weight:800;margin-bottom:6px;color:var(--blue)}
+.scontent p{font-size:13px;color:var(--txt-2);line-height:1.62}
+.stag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.06em;padding:3px 8px;border-radius:4px;margin-bottom:8px;font-weight:600}
+.t-red{background:var(--danger-bg);color:var(--danger)}
+.t-warn{background:var(--warn-bg);color:var(--warn)}
+.t-blue{background:var(--blue-lighter);color:var(--blue)}
+.t-green{background:var(--success-bg);color:var(--success)}
+
+/* ── PLAN GRID ────────────────────────────────── */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:16px;margin-top:8px}
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px 20px}
+.pphase{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--blue);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.pcard h4{font-size:15px;font-weight:800;margin-bottom:12px;line-height:1.25;color:var(--blue)}
+.pcard ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.pcard ul li{font-size:12.5px;color:var(--txt-2);line-height:1.5;padding-left:16px;position:relative}
+.pcard ul li::before{content:'→';position:absolute;left:0;color:var(--blue-mid);font-size:10px;top:2px;font-weight:700}
+.pcard .pw{margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--blue);font-weight:500}
+
+/* ── CLOSE SLIDE ──────────────────────────────── */
+.close-slide{background:var(--white);justify-content:center}
+.close-slide h1{color:var(--blue)}
+.close-slide h1 em{font-style:italic;color:var(--txt-2);font-weight:300}
+
+/* ── TAG PILL ─────────────────────────────────── */
+.tag{display:inline-block;background:var(--blue-lighter);color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:6px;margin-bottom:16px}
+
+/* ══════════════════════════════════════════════
+   NAV  —  fixed bottom-right
+   white bg · grey border · blue SVG arrows
+   counter right-aligned below buttons
+══════════════════════════════════════════════ */
+#nav-wrap{
+  position:fixed;
+  bottom:30px;right:44px;
+  display:flex;flex-direction:column;
+  align-items:flex-end;
+  gap:9px;
+  z-index:500;
+}
+.nav-btns{
+  display:flex;align-items:center;gap:10px;
+}
+
+.nbtn{
+  width:54px;height:54px;
+  border-radius:50%;
+  border:2px solid #c2c6d1;
+  background:#ffffff;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .18s,box-shadow .18s,transform .13s,background .15s;
+  flex-shrink:0;
+  /* layered shadow for depth */
+  box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.08);
+  outline:none;
+  /* accessibility: min 44×44 touch target */
+}
+.nbtn:focus-visible{
+  outline:3px solid var(--blue);
+  outline-offset:3px;
+}
+.nbtn:hover:not(:disabled){
+  border-color:var(--blue);
+  background:#f4f7ff;
+  box-shadow:0 2px 6px rgba(0,0,0,.08),0 6px 20px rgba(26,63,170,.22);
+  transform:scale(1.09);
+}
+.nbtn:active:not(:disabled){transform:scale(.93)}
+.nbtn:disabled{
+  opacity:.28;cursor:default;
+  box-shadow:none;
+}
+.nbtn svg{
+  width:20px;height:20px;
+  stroke:var(--blue);fill:none;
+  stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.nbtn:disabled svg{stroke:var(--txt-3)}
+
+/* counter */
+#counter{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--txt-3);
+  letter-spacing:.08em;
+  text-align:right;
+  padding-right:2px;
+  user-select:none;
+}
+
+/* on blue cover: keep white buttons, lighten counter text */
+.on-cover #counter{color:rgba(255,255,255,.48)}
+.on-cover .nbtn{
+  box-shadow:0 2px 8px rgba(0,0,0,.18),0 6px 22px rgba(0,0,0,.18);
+}
+
+/* progress bar */
+#bar{
+  position:fixed;bottom:0;left:0;
+  height:3px;background:var(--blue);
+  transition:width var(--speed) var(--ease);
+  z-index:600;border-radius:0 2px 0 0;
+}
+
+@media(max-width:768px){
+  .slide{padding:36px 24px 108px}
+  #nav-wrap{right:20px;bottom:22px}
+  .nbtn{width:48px;height:48px}
+  .nbtn svg{width:18px;height:18px}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ═══════ 0 · COVER ═══════ -->
+<div class="slide cover active" data-i="0">
+  <div class="cover-ring2"></div>
+  <div class="cover-dot"></div>
+  <div class="eyebrow">Design Systems · Diagnóstico &amp; Plan de acción</div>
+  <h1>Diagnóstico y<br>Plan de Acción<em>Librería Foundations</em></h1>
+  <div class="rule"></div>
+  <p class="lead">Diagnóstico de los principales puntos de dolor, plan de mitigación de 16 semanas y hoja de ruta para recuperar la consistencia del sistema de diseño.</p>
+  <div class="cover-meta">
+    <span>8 pain points identificados</span>
+    <span class="dot"></span>
+    <span>4 frentes de trabajo</span>
+    <span class="dot"></span>
+    <span>5 pasos de ejecución inmediata</span>
+  </div>
+</div>
+
+<!-- ═══════ 1 · RESUMEN ═══════ -->
+<div class="slide" data-i="1">
+  <div class="eyebrow">01 — Resumen ejecutivo</div>
+  <div class="tag">Diagnóstico general</div>
+  <h2>El sistema genera fricción,<br>no la elimina</h2>
+  <p class="lead">Los usuarios logran sus entregas, pero recurriendo a asistencia externa, interpretaciones propias y detacheo de componentes en Figma.</p>
+  <div class="callout">
+    <b>Riesgo central:</b> cada equipo ha comenzado a tomar decisiones locales para avanzar sin depender de los bloqueos del sistema, generando pérdida progresiva de consistencia en el ecosistema del producto.
+  </div>
+</div>
+
+<!-- ═══════ 2 · PAIN POINTS 1–4 ═══════ -->
+<div class="slide" data-i="2">
+  <div class="eyebrow">02 — Puntos de dolor</div>
+  <h2>Fricción operativa crítica</h2>
+  <div class="grid">
+    <div class="card d"><div class="num">01</div><h4>Nomenclatura y encontrabilidad</h4><p>Nombres largos truncados en Figma, desalineación terminológica con desarrollo y AEM, criterios confusos de aplicación.</p></div>
+    <div class="card d"><div class="num">02</div><h4>Colores, tokens y themes</h4><p>Sobreexposición de opciones, estilos obsoletos o prohibidos visibles, sin claridad semántica por estado o tema.</p></div>
+    <div class="card w"><div class="num">03</div><h4>Documentación insuficiente</h4><p>Solo explica "qué usar", no "cómo usarlo" en contextos reales, composición compleja o breakpoints específicos.</p></div>
+    <div class="card w"><div class="num">04</div><h4>Desalineación Figma / Dev</h4><p>Desincronización entre Figma y Notion. Desarrollo usa soluciones aisladas sin una bajada formal del DS.</p></div>
+  </div>
+</div>
+
+<!-- ═══════ 3 · PAIN POINTS 5–8 ═══════ -->
+<div class="slide" data-i="3">
+  <div class="eyebrow">03 — Puntos de dolor</div>
+  <h2>Gobernanza y adopción</h2>
+  <div class="grid">
+    <div class="card w"><div class="num">05</div><h4>Sin changelog formal</h4><p>Actualizaciones sin historial. Los diseñadores evitan actualizar y duplican componentes localmente por falta de confianza.</p></div>
+    <div class="card i"><div class="num">06</div><h4>Onboarding débil</h4><p>Inducción pasiva y autodidacta, con impacto severo en nuevos perfiles y desarrolladores sin conocimiento de Dev Mode.</p></div>
+    <div class="card d"><div class="num">07</div><h4>Detacheo sistemático</h4><p>Desvinculación de componentes para resolver casos no contemplados (alertas, banners). Indicador directo de gap funcional.</p></div>
+    <div class="card i"><div class="num">08</div><h4>Inconsistencias cross-platform</h4><p>Paddings, radios, breakpoints y modales sin criterio unificado entre Web y App.</p></div>
+  </div>
+</div>
+
+<!-- ═══════ 4 · POR PERFIL ═══════ -->
+<div class="slide" data-i="4">
+  <div class="eyebrow">04 — Pain points por perfil</div>
+  <h2>Cada rol sufre de forma diferente</h2>
+  <table class="ptable">
+    <thead><tr><th>Perfil</th><th>Pain points principales</th><th>Necesidad</th></tr></thead>
+    <tbody>
+      <tr><td>UX Designers</td><td>Nombres largos, colores confusos, variantes complejas, cambios imprevistos</td><td>Tokens semánticos claros, ejemplos de uso real</td></tr>
+      <tr><td>UX Content</td><td>Variables rígidas, rigidez tipográfica, detacheo frecuente</td><td>Guías de contenido, voz y tono integrados en componentes</td></tr>
+      <tr><td>Developers</td><td>Desconocimiento Dev Mode, tokens abandonados, brecha Figma–Front</td><td>Documentación técnica automatizada, handoff estandarizado</td></tr>
+      <tr><td>DS Team</td><td>Feedback disperso, pedidos ad-hoc, sin métricas ni gobernanza</td><td>Framework de priorización, métricas de adopción, intake unificado</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════ 5 · FRENTES ═══════ -->
+<div class="slide" data-i="5">
+  <div class="eyebrow">05 — Frentes de trabajo</div>
+  <h2>Cuatro ejes de diagnóstico y plan de acción</h2>
+  <div class="grid">
+    <div class="card i"><div class="num">Frente 1</div><h4>Arquitectura y limpieza en Figma</h4><p>Naming corto, remoción de componentes WIP y estilos obsoletos. Reorganización de páginas Ready vs. WIP.</p></div>
+    <div class="card i"><div class="num">Frente 2</div><h4>Tokens, colores y themes</h4><p>Migración a modelo Primitivo → Semántico → Tema. Normalización y alineación con Front-end y AEM.</p></div>
+    <div class="card i"><div class="num">Frente 3</div><h4>Documentación y onboarding</h4><p>Documentación contextual por rol. Onboarding dinámico para UX, Content y Developers.</p></div>
+    <div class="card i"><div class="num">Frente 4</div><h4>Gobernanza y releases</h4><p>Canal de Intake unificado, Changelog oficial, dashboard de adopción y ritual mensual de feedback.</p></div>
+  </div>
+</div>
+
+<!-- ═══════ 6 · NAMING ═══════ -->
+<div class="slide" data-i="6">
+  <div class="eyebrow">06 — Recomendación de naming</div>
+  <h2>De descriptivo a semántico</h2>
+  <p class="lead" style="margin-top:0;margin-bottom:24px">Sustituir estructuras orientadas a apariencia de píxel por convenciones basadas en la intención de uso.</p>
+  <table class="ntable">
+    <thead><tr><th>Estructura anterior</th><th>Estructura sugerida</th><th>Semántica</th></tr></thead>
+    <tbody>
+      <tr><td class="old">Personal / Button / Primary / Blue / Enabled / Web</td><td class="new">button.primary.bg.default</td><td>Estado + plataforma implícitos</td></tr>
+      <tr><td class="old">Text / Grey / Dark / High contrast</td><td class="new">text.primary</td><td>Propósito, no apariencia</td></tr>
+      <tr><td class="old">Border / Error / Red / 01</td><td class="new">border.error</td><td>Color como alias semántico</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:20px"><b>Principio rector:</b> si el nombre describe cómo se ve, está mal. Si describe para qué sirve, está bien.</div>
+</div>
+
+<!-- ═══════ 7 · TOKENS ═══════ -->
+<div class="slide" data-i="7">
+  <div class="eyebrow">07 — Arquitectura de tokens</div>
+  <h2>Capas explícitas, carga cognitiva mínima</h2>
+  <div class="tstack">
+    <div class="tlayer"><div class="tnum">1</div><div class="tinfo"><h5>Primitive</h5><p>Escala numérica base. Colores crudos y spacings puros, sin semántica de uso.</p></div></div>
+    <div class="tarrow">↓</div>
+    <div class="tlayer"><div class="tnum">2</div><div class="tinfo"><h5>Semantic</h5><p>Capa funcional intermedia. Ej: <code>color.background.default</code>, <code>text.primary</code></p></div></div>
+    <div class="tarrow">↓</div>
+    <div class="tlayer"><div class="tnum">3</div><div class="tinfo"><h5>Theme</h5><p>Modos nativos en Figma Variables para alternabilidad automática: Light, Dark, Marcas.</p></div></div>
+    <div class="tarrow">↓</div>
+    <div class="tlayer"><div class="tnum">4</div><div class="tinfo"><h5>State &amp; Platform</h5><p>Variaciones por estado de interacción y plataforma: Web, App, Desktop.</p></div></div>
+  </div>
+</div>
+
+<!-- ═══════ 8 · GANTT ═══════ -->
+<div class="slide" data-i="8">
+  <div class="eyebrow">08 — Roadmap</div>
+  <h2>Diagnóstico y plan de acción en 16 semanas</h2>
+  <div class="gantt">
+    <div class="grow"><div><div class="glabel">Fase 1</div><div class="gsub">Diagnóstico y limpieza · W1–W3</div></div><div class="gtrack"><div class="gbar b1" style="left:0%;width:18.75%"></div></div></div>
+    <div class="grow"><div><div class="glabel">Fase 2</div><div class="gsub">Naming, tokens y themes · W4–W8</div></div><div class="gtrack"><div class="gbar b2" style="left:18.75%;width:31.25%"></div></div></div>
+    <div class="grow"><div><div class="glabel">Fase 3</div><div class="gsub">Documentación y onboarding · W7–W12</div></div><div class="gtrack"><div class="gbar b3" style="left:37.5%;width:37.5%"></div></div></div>
+    <div class="grow"><div><div class="glabel">Fase 4</div><div class="gsub">Gobernanza y componentes · W10–W16</div></div><div class="gtrack"><div class="gbar b4" style="left:56.25%;width:43.75%"></div></div></div>
+  </div>
+  <div class="callout" style="margin-top:24px"><b>Sprint 0 inmediato (W1–W2):</b> consolidar inventario de Foundations, habilitar formulario de intake y validar taxonomía de tokens con referentes de ingeniería.</div>
+</div>
+
+<!-- ═══════ 9 · PLAN 1–3 ═══════ -->
+<div class="slide" data-i="9">
+  <div class="eyebrow">09 — Plan de acción inmediato</div>
+  <h2>Mitigación de fricción en producción</h2>
+  <div class="steps">
+    <div class="step"><div class="snum">01</div><div class="scontent"><div class="stag t-red">Semanas 1–2 · Contención</div><h4>Bloqueo de detacheos</h4><p>Canal <code>#ds-intake-urgente</code> en Slack con formulario simplificado. Regla: antes de detachear, publicar el caso de uso. Mapear en tiempo real qué componentes necesitan flexibilidad urgente.</p></div></div>
+    <div class="step"><div class="snum">02</div><div class="scontent"><div class="stag t-warn">Semanas 2–4 · Saneamiento</div><h4>Limpieza visual de la fuente de verdad</h4><p>Ocultar estilos obsoletos con prefijo <code>_</code> o <code>.</code> en Figma. Publicar "Cheat Sheet de Colores Semánticos" en Notion. Reducción esperada del 50% en carga cognitiva al elegir colores.</p></div></div>
+    <div class="step"><div class="snum">03</div><div class="scontent"><div class="stag t-blue">Semanas 4–6 · UX Content</div><h4>Sincronización e integración de Content</h4><p>Refactorizar APIs de componentes críticos (Alerts, Modals, Banners) con auto-layout flexible para textos extensos e internacionalización sin detacheo.</p></div></div>
+  </div>
+</div>
+
+<!-- ═══════ 10 · PLAN 4–5 ═══════ -->
+<div class="slide" data-i="10">
+  <div class="eyebrow">10 — Plan de acción inmediato</div>
+  <h2>Handoff técnico y gobernanza</h2>
+  <div class="steps">
+    <div class="step"><div class="snum">04</div><div class="scontent"><div class="stag t-blue">Semanas 6–8 · Handoff</div><h4>Alineación técnica con ingeniería</h4><p>Office Hours semanales de 30 min entre DS e Ingeniería para revisar Figma Dev Mode. Congelar naming de tokens semánticos aprobados y mapearlos directamente con variables de Front-end y AEM.</p></div></div>
+    <div class="step"><div class="snum">05</div><div class="scontent"><div class="stag t-green">Desde semana 8 · Gobernanza</div><h4>Institucionalización del sistema</h4><p>Changelog unificado publicado mensualmente. Dashboard automatizado en Figma para monitorear adopción y salud del ecosistema. Transformar la librería en un producto vivo con gobernanza clara por rol.</p></div></div>
+  </div>
+</div>
+
+<!-- ═══════ 11 · PLAN PROPUESTO ═══════ -->
+<div class="slide" data-i="11">
+  <div class="eyebrow">11 — Plan de acción propuesto</div>
+  <div class="tag">Recomendación adicional</div>
+  <h2>Del diagnóstico y plan de acción a la madurez del DS</h2>
+  <div class="pgrid">
+    <div class="pcard"><div class="pphase">Fase A · W1–3</div><h4>Estabilización urgente</h4><ul><li>Sprint 0: inventario completo de Foundations</li><li>Bloqueo y ocultamiento de estilos prohibidos</li><li>Canal #ds-intake-urgente operativo</li><li>Primer changelog oficial publicado</li></ul><div class="pw">Métrica: 0 estilos obsoletos visibles</div></div>
+    <div class="pcard"><div class="pphase">Fase B · W4–8</div><h4>Arquitectura semántica</h4><ul><li>Rediseño completo de nomenclatura</li><li>Capas Primitive → Semantic → Theme activas</li><li>Matriz token / uso / plataforma publicada</li><li>Alineación formal con Front-end y AEM</li></ul><div class="pw">Métrica: adopción de tokens &gt; 60%</div></div>
+    <div class="pcard"><div class="pphase">Fase C · W7–12</div><h4>Documentación contextual</h4><ul><li>Plantilla estándar por tipo de componente</li><li>Guidelines con casos de uso reales y compuestos</li><li>Onboarding específico por rol (UX / Content / Dev)</li><li>Landing única del DS navegable</li></ul><div class="pw">Métrica: −35% consultas repetidas</div></div>
+    <div class="pcard"><div class="pphase">Fase D · W10–16</div><h4>Gobernanza continua</h4><ul><li>Revisión de Alerts, Modals, Forms, Banners</li><li>Governance model documentado y comunicado</li><li>Capacitación Dev Mode para desarrolladores</li><li>Dashboard de salud + ritual mensual de feedback</li></ul><div class="pw">Métrica: adopción tokens &gt; 80%</div></div>
+  </div>
+</div>
+
+<!-- ═══════ 12 · CIERRE ═══════ -->
+<div class="slide close-slide" data-i="12">
+  <div class="eyebrow">Conclusión</div>
+  <h1>El sistema debería ser<br><em>invisible cuando funciona bien</em></h1>
+  <div class="rule"></div>
+  <p class="lead">La meta no es documentar más; es reducir la fricción hasta que el sistema de diseño se convierta en el camino de menor resistencia para todos los equipos.</p>
+  <div class="callout" style="margin-top:32px"><b>Próximo paso:</b> iniciar Sprint 0 esta semana — inventario de Foundations, formulario de intake activo, y primera reunión de alineación con ingeniería sobre taxonomía de tokens.</div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ═══ NAV: fixed bottom-right · buttons → counter below ═══ -->
+<div id="nav-wrap">
+  <div class="nav-btns">
+    <button class="nbtn" id="prev" disabled aria-label="Slide anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,18 9,12 15,6"/></svg>
+    </button>
+    <button class="nbtn" id="next" aria-label="Slide siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,18 15,12 9,6"/></svg>
+    </button>
+  </div>
+  <span id="counter" aria-live="polite" aria-atomic="true">01 / 13</span>
+</div>
+
+<div id="bar" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="13" style="width:7.69%"></div>
+
+<script>
+const slides   = document.querySelectorAll('.slide');
+const N        = slides.length;
+let   cur      = 0;
+const prevBtn  = document.getElementById('prev');
+const nextBtn  = document.getElementById('next');
+const counter  = document.getElementById('counter');
+const bar      = document.getElementById('bar');
+const navWrap  = document.getElementById('nav-wrap');
+
+const pad = n => String(n).padStart(2,'0');
+
+function update(){
+  counter.textContent = pad(cur+1) + ' / ' + pad(N);
+  bar.style.width     = ((cur+1)/N*100) + '%';
+  bar.setAttribute('aria-valuenow', cur+1);
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === N-1;
+  navWrap.classList.toggle('on-cover', slides[cur].classList.contains('cover'));
+}
+
+function go(to){
+  if(to < 0 || to >= N) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('leaving');
+  const old = cur;
+  setTimeout(() => slides[old].classList.remove('leaving'), 420);
+  cur = to;
+  slides[cur].classList.add('active');
+  update();
+}
+
+prevBtn.addEventListener('click', () => go(cur-1));
+nextBtn.addEventListener('click', () => go(cur+1));
+
+document.addEventListener('keydown', e => {
+  if(['ArrowRight','ArrowDown'].includes(e.key)) go(cur+1);
+  if(['ArrowLeft','ArrowUp'].includes(e.key))    go(cur-1);
+});
+
+/* touch swipe */
+let tx=0, ty=0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  if(Math.abs(dx) < Math.abs(dy) || Math.abs(dx) < 44) return;
+  dx < 0 ? go(cur+1) : go(cur-1);
+});
+
+update();
+</script>
+</body>
+</html>
