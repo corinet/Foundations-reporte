@@ -112,9 +112,30 @@ html,body{
 }
 
 /* cover text overrides */
-.cover .eyebrow{color:rgba(255,255,255,.52);margin-bottom:32px}
-.cover .eyebrow::after{background:rgba(255,255,255,.22)}
+.cover /* ── EYEBROW ──────────────────────────────────── */
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--blue);font-weight:700;
+  margin-bottom:30px;
+  display:flex;align-items:center;gap:14px;
+}
+.eyebrow::before{
+  content:'';display:block;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--blue);flex-shrink:0;opacity:.9;
+}
+.eyebrow::after{
+  content:'';display:block;
+  height:2px;width:40px;
+  background:var(--blue-light);flex-shrink:0;border-radius:2px;
+}
+/* cover overrides */
+.cover .eyebrow{color:rgba(255,255,255,.95);font-size:13px;letter-spacing:.18em;font-weight:700;margin-bottom:32px}
+.cover .eyebrow::before{background:#fff;opacity:.8}
+.cover .eyebrow::after{background:rgba(255,255,255,.35);height:2px}
 .cover h1{
+  font-size:clamp(44px,5vw,76px);
   color:#fff;font-weight:900;letter-spacing:-.04em;
   text-shadow:0 2px 40px rgba(0,0,0,.16);
   max-width:700px;
@@ -138,21 +159,31 @@ html,body{
 /* ── EYEBROW ──────────────────────────────────── */
 .eyebrow{
   font-family:'JetBrains Mono',monospace;
-  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--txt-3);
-  margin-bottom:26px;
-  display:flex;align-items:center;gap:14px;
+  font-size:13.5px;
+  color:var(--blue);
+  font-weight:700;
+  margin-bottom:30px;
+  display:flex;align-items:center;gap:12px;
 }
-.eyebrow::after{content:'';display:block;height:1px;width:28px;background:var(--border)}
+.eyebrow::before{
+  content:'';display:block;
+  width:8px;
+  background:var(--blue);flex-shrink:0;opacity:.9;
+}
+.eyebrow::after{
+  content:'';display:block;
+  height:2px;
+  background:var(--blue-light);flex-shrink:0;
+}
 
 /* ── HEADINGS ─────────────────────────────────── */
 h1{
-  font-size:clamp(38px,4.2vw,64px);
+  font-size:clamp(44px,5vw,76px);
   font-weight:900;line-height:1.04;
   letter-spacing:-.035em;color:var(--blue);
 }
 h2{
-  font-size:clamp(22px,2.5vw,36px);
+  font-size:clamp(26px,3vw,44px);
   font-weight:800;line-height:1.14;
   letter-spacing:-.025em;margin-bottom:24px;
   color:var(--blue);
